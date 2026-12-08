@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Restore `list_schedule` and `list_child_schedules` after Abler removed the
+  `schedule` query. Both the Rust executable and TypeScript reference now use
+  `scheduleV2`, map its `GenericEvent`/`MatchEvent` pages and participation records
+  to the existing MCP event format, and send the new filter and pagination inputs.
+- Date ranges cover the requested UTC calendar days. Without either date bound,
+  schedules start at today's UTC midnight; pass explicit dates when continuing
+  pagination across midnight. Per-child cursors and strict incomplete-page checks
+  are preserved. No new tools or write permissions are added.
+
 ## 0.7.2
 
 Released 2026-10-12.
