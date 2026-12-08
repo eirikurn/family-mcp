@@ -187,7 +187,11 @@ const scheduleEventSchema = eventSchema
   .extend({
     __typename: z.enum(['GenericEvent', 'MatchEvent']),
     id,
-    participation: attendanceSchema,
+    participation: z.array(
+      attendanceSchema.element
+        .extend({ __typename: z.literal('EventPlayer') })
+        .transform(({ __typename, ...row }) => row),
+    ),
   })
   .transform(({ __typename, id: eventId, participation, ...event }) => ({
     ...event,
@@ -211,8 +215,9 @@ const scheduleEventFields = `
   locationDetails locationAddress locationLink
   ageGroup { id name }
   groups { id name }
-  participation(segment: FAMILY, roles: [PLAYER, STAFF]) {
-    status coachStatus player { id displayName }
+  participation(segment: FAMILY, roles: [PLAYER]) {
+    __typename
+    ... on EventPlayer { status coachStatus player { id displayName } }
   }
 `;
 

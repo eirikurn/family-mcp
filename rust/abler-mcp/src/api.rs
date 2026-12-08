@@ -46,8 +46,9 @@ const SCHEDULE_EVENT_FIELDS: &str = "
   locationDetails locationAddress locationLink
   ageGroup { id name }
   groups { id name }
-  participation(segment: FAMILY, roles: [PLAYER, STAFF]) {
-    status coachStatus player { id displayName }
+  participation(segment: FAMILY, roles: [PLAYER]) {
+    __typename
+    ... on EventPlayer { status coachStatus player { id displayName } }
   }
 ";
 
@@ -273,6 +274,13 @@ fn schedule_page(value: Option<&Value>) -> Result<UpstreamPage> {
         }
         let id = event.shift_remove("id").ok_or(Fail::Invalid)?;
         let attendance = event.shift_remove("participation").ok_or(Fail::Invalid)?;
+        let rows = attendance.as_array().ok_or(Fail::Invalid)?;
+        if rows
+            .iter()
+            .any(|row| row.get("__typename").and_then(Value::as_str) != Some("EventPlayer"))
+        {
+            return Err(Fail::Invalid);
+        }
         event.insert("eventId".to_owned(), id);
         event.insert("currentPlayerAttendance".to_owned(), attendance);
         edges.push(json!({ "node": event }));

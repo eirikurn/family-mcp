@@ -6,6 +6,9 @@
   `schedule` query. Both the Rust executable and TypeScript reference now use
   `scheduleV2`, map its `GenericEvent`/`MatchEvent` pages and participation records
   to the existing MCP event format, and send the new filter and pagination inputs.
+- Read family player participation through the `EventPlayer` union fragment;
+  coach participation is not returned as player attendance. Unexpected
+  participation shapes fail explicitly rather than implying an empty schedule.
 - Date ranges cover the requested UTC calendar days. Without either date bound,
   schedules start at today's UTC midnight; pass explicit dates when continuing
   pagination across midnight. Per-child cursors and strict incomplete-page checks

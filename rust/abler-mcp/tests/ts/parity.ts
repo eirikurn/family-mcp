@@ -145,7 +145,7 @@ function data(operation: string, variables: Record<string, unknown>): unknown {
 
       return { scheduleV2: {
         page: events.map(({ eventId, currentPlayerAttendance, ...fields }) => ({
-          ...fields, __typename: 'GenericEvent', id: eventId, participation: currentPlayerAttendance,
+          ...fields, __typename: 'GenericEvent', id: eventId, participation: currentPlayerAttendance.map(row => Object.assign({}, row, { __typename: 'EventPlayer' })),
         })),
         pageInfo,
       } };

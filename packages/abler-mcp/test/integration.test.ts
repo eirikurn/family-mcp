@@ -85,7 +85,9 @@ const scheduleEvent = <T extends { eventId: string; currentPlayerAttendance: obj
     ...fields,
     __typename: 'GenericEvent',
     id: eventId,
-    participation: currentPlayerAttendance,
+    participation: currentPlayerAttendance.map((row) =>
+      Object.assign({}, row, { __typename: 'EventPlayer' }),
+    ),
   };
 };
 
@@ -1289,7 +1291,8 @@ test('scheduleV2 maps filters and both event kinds without changing MCP event ou
       expect(body.query).not.toContain('schedule(');
       expect(body.query).toContain('... on GenericEvent');
       expect(body.query).toContain('... on MatchEvent');
-      expect(body.query).toContain('participation(segment: FAMILY, roles: [PLAYER, STAFF])');
+      expect(body.query).toContain('participation(segment: FAMILY, roles: [PLAYER])');
+      expect(body.query).toContain('... on EventPlayer');
       expect(body.variables).toEqual({
         pagination: { first: 2, after: 'previous-page' },
         filter: {
@@ -1312,7 +1315,9 @@ test('scheduleV2 maps filters and both event kinds without changing MCP event ou
                 __typename: 'GenericEvent',
                 id: 'practice',
                 type: 'TRAINING',
-                participation: attendance,
+                participation: attendance.map((row) =>
+                  Object.assign({}, row, { __typename: 'EventPlayer' }),
+                ),
               },
               {
                 ...fields,
@@ -1366,6 +1371,22 @@ test('scheduleV2 keeps bounded defaults and rejects malformed or incomplete page
     { page: [{ ...valid, __typename: 'NewEventKind' }], pageInfo: end },
     { page: [{ ...valid, id: '' }], pageInfo: end },
     { page: [{ ...valid, participation: null }], pageInfo: end },
+    {
+      page: [
+        {
+          ...valid,
+          participation: [
+            {
+              __typename: 'EventCoach',
+              status: 'G',
+              coachStatus: null,
+              player: { id: 'p', displayName: 'Player' },
+            },
+          ],
+        },
+      ],
+      pageInfo: end,
+    },
     { page: [{ ...valid, participation: [{ status: 'G', coachStatus: null }] }], pageInfo: end },
     { page: [], pageInfo: { hasNextPage: true, endCursor: 'next' } },
     { page: [valid], pageInfo: { hasNextPage: true, endCursor: null } },
@@ -1692,7 +1713,11 @@ test('unsafe session files, malformed pages, stalled cursors, and wrong events f
               ...node,
               __typename: 'GenericEvent',
               id: node.eventId,
-              participation: node.currentPlayerAttendance,
+              participation: Array.isArray(node.currentPlayerAttendance)
+                ? node.currentPlayerAttendance.map((row) =>
+                    Object.assign({}, row, { __typename: 'EventPlayer' }),
+                  )
+                : node.currentPlayerAttendance,
             })),
             pageInfo: page.pageInfo,
           },
